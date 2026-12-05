@@ -119,9 +119,10 @@ const GAL: Record<Cat, { img: string; t: B }[]> = {
 };
 
 const FARM_PTS: { t: B; d: B }[] = [
-    { t: b('نزرع تحت إشرافنا', 'Grown under our supervision'), d: b('مقرنا ومزارعنا في بني سويف، فنعرف من أي حقل جاء كل ما نشحنه.', 'Our headquarters and farms are in Beni Suef, so we know which field every shipment came from.') },
-    { t: b('نحصد عند النضج', 'Harvested at maturity'), d: b('لكل نبات موعد حصاد يحفظ زيته العطري ولونه، ونلتزم به.', 'Each plant has a harvest window that keeps its aroma and colour, and we keep to it.') },
-    { t: b('نجفف بعناية', 'Dried with care'), d: b('نجفف النبات بعيدًا عن التراب ونحفظ شكله ورائحته.', 'We dry the crop away from the soil to preserve its shape and aroma.') },
+    { t: b('بيئة نظيفة', 'A clean environment'), d: b('مزارعنا في محافظة بني سويف، في منطقة زراعية بعيدًا عن المصانع والتلوث، هواؤها ومياهها نظيفة.', 'Our farms are in Beni Suef governorate, in a farming area away from factories and pollution, with clean air and water.') },
+    { t: b('تربة خصبة وعناية يومية', 'Fertile soil, daily care'), d: b('تربة وادي النيل التي اشتهرت بها الأعشاب المصرية، وإشراف مباشر منا من البذرة إلى الحصاد.', 'The Nile valley soil Egyptian herbs are known for, with our own hands on the crop from sowing to harvest.') },
+    { t: b('حصاد في موعده', 'Harvested on time'), d: b('لكل نبات موعد حصاد يحفظ زيته العطري ولونه، ونلتزم به.', 'Each plant has a harvest window that keeps its aroma and colour, and we keep to it.') },
+    { t: b('تتبع من الحقل', 'Traced to the field'), d: b('كل دفعة مسجلة بحقلها وتاريخ حصادها، فيصلك منتج تعرف أصله.', 'Every batch is recorded with its field and harvest date, so the product you receive has a known origin.') },
 ];
 
 const EU: { t: B; d: B }[] = [
@@ -157,7 +158,6 @@ const COMPANY: { l: B; v: B }[] = [
     { l: b('رقم التسجيل الضريبي', 'Tax registration no.'), v: b('757151574', '757151574') },
     { l: b('القيد في سجل المصدرين', 'Exporters register no.'), v: b('600020112', '600020112') },
     { l: b('صلاحية القيد', 'Register validity'), v: b('من 7 ديسمبر 2023 حتى 5 نوفمبر 2028', '7 December 2023 to 5 November 2028') },
-    { l: b('رأس المال', 'Capital'), v: b('100,000 جنيه مصري', 'EGP 100,000') },
 ];
 
 const FAQ: { q: B; a: B }[] = [
@@ -267,7 +267,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                         <h1>{ar ? <>أعشاب مصرية،<br /><strong>بمعايير أوروبا.</strong></> : <>Egyptian herbs,<br /><strong>to European standards.</strong></>}</h1>
                     </BlurFade>
                     <BlurFade delay={0.25} inView>
-                        <p className="hw-lead" style={{ margin: '0 auto' }}>{ar ? 'من مزارعنا إلى مصانع الأغذية والمكملات والعناية والصناعات العشبية حول العالم. منتجاتنا مجففة فقط. نزرع ونجفّف ونفرز ونعبّئ ونشحن، ونكتب لك المواصفات قبل أن تشتري.' : 'From our farms to food, supplement, personal-care and herbal manufacturers worldwide. We supply dried products only. We grow, dry, sort, pack and ship, and put the specification in writing before you buy.'}</p>
+                        <p className="hw-lead" style={{ margin: '0 auto' }}>{ar ? 'تصنع الغذاء أو المكملات أو مستحضرات العناية، وتريد مورد أعشاب يلتزم بمواصفتك في كل شحنة. نحن نزرع ونجفّف ونفرز ونعبّئ ونشحن، وترى العينة والمواصفات المكتوبة قبل أي التزام. منتجاتنا مجففة فقط.' : 'You make food, supplements or personal care, and you want a herb supplier who meets your specification on every shipment. We grow, dry, sort, pack and ship, and you see a sample and a written spec before you commit. Dried products only.'}</p>
                     </BlurFade>
                     <BlurFade delay={0.35} inView>
                         <div className="hw-cta">
@@ -295,9 +295,9 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                     <div className="hw-img hw-rv" style={{ backgroundImage: `url(${about})` }}><span className="hw-img-cap">{ar ? 'فرز وتجهيز المحصول' : 'Sorting and preparing the crop'}</span></div>
                     <div>
                         <p className="hw-kick hw-rv">{ar ? '01 · من نحن' : '01 · Who we are'}</p>
-                        <h2 className="hw-rv">{ar ? 'مصدّر مصري متخصص في النباتات الطبية والعطرية.' : 'An Egyptian exporter focused on medicinal and aromatic plants.'}</h2>
-                        <p className="hw-rv">{ar ? 'هيرب واندرز شركة مصرية متخصصة في تصدير الأعشاب والنباتات الطبية والعطرية: البابونج والكركديه والنعناع والمردقوش واليانسون والشمر وغيرها.' : 'Herb Wonders is an Egyptian company that exports herbs and medicinal and aromatic plants: chamomile, hibiscus, mint, marjoram, anise, fennel and more.'}</p>
-                        <p className="hw-rv">{ar ? 'نتحكم في المنتج من الحقل حتى الحاوية، فنعرف ما نبيعه ونكتب في المواصفات ما نستطيع الوفاء به. نخدم المستوردين وشركات الأغذية والمكملات والأدوية العشبية ومستحضرات العناية والتوابل، ونبني معهم علاقة طويلة تبدأ بعينة وتنتهي بتوريد منتظم.' : 'We control the product from field to container, so we know what we sell and write into the specification only what we can deliver. We serve importers and food, supplement, herbal-medicine, personal-care and spice companies, and build a long relationship that starts with a sample and ends in regular supply.'}</p>
+                        <h2 className="hw-rv">{ar ? 'مورّد واحد يتحمل المسؤولية، من الحقل إلى الحاوية.' : 'One supplier answers for everything, from field to container.'}</h2>
+                        <p className="hw-rv">{ar ? 'هيرب واندرز شركة مصرية تصدّر الأعشاب والنباتات الطبية والعطرية: بابونج وكركديه ونعناع ومردقوش ويانسون وشمر وغيرها. كلها تُجفف وتُفرز وتُعبأ في أيدينا، فتستلم منتجًا نعرف مصدره حقلًا بحقل.' : 'Herb Wonders is an Egyptian exporter of herbs and medicinal and aromatic plants: chamomile, hibiscus, mint, marjoram, anise, fennel and more. Everything is dried, sorted and packed in our hands, so you receive a product we can trace field by field.'}</p>
+                        <p className="hw-rv">{ar ? 'عملاؤنا مستوردون ومصنعو أغذية ومكملات وأدوية عشبية ومستحضرات عناية وتوابل. يبدأون معنا بعينة، ثم شحنة، ثم توريد منتظم؛ لأن المواصفة التي نكتبها هي ما يصلهم.' : 'Our customers are importers and food, supplement, herbal-medicine, personal-care and spice manufacturers. They start with a sample, then a shipment, then regular supply, because the specification we write is what arrives.'}</p>
                         <div className="hw-tags hw-rv"><span>{ar ? 'عينة قبل الصفقة' : 'Sample before the deal'}</span><span>{ar ? 'مواصفات مكتوبة' : 'Written specifications'}</span><span>{ar ? 'مقيدون في سجل المصدرين' : 'Registered exporter'}</span></div>
                     </div>
                 </div>
@@ -306,7 +306,8 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
             <section id="farms" className="hw-sec hw-sec--tint">
                 <div className="hw-wrap">
                     <p className="hw-kick hw-rv">{ar ? '02 · مزارعنا' : '02 · Our farms'}</p>
-                    <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'الجودة تبدأ من الحقل.' : 'Quality starts in the field.'}</h2>
+                    <h2 className="hw-rv" style={{ marginBottom: 20 }}>{ar ? 'مزارعنا في محافظة بني سويف.' : 'Our farms in Beni Suef governorate.'}</h2>
+                    <p className="hw-lead hw-rv" style={{ marginBottom: 40 }}>{ar ? 'أرضنا في منطقة زراعية نظيفة بعيدًا عن التلوث الصناعي، تربتها طينية خصبة عرفتها الأعشاب المصرية منذ القدم. نعتني بمزارعنا عناية شديدة؛ لأن جودة ما يصل إلى مصنعك يبدأ من هنا.' : 'Our land sits in a clean farming area, away from industrial pollution, on the fertile soil Egyptian herbs have grown in for generations. We take great care of these farms, because the quality that reaches your factory starts here.'}</p>
                     <div className="hw-farms-grid">
                         <div className="hw-img hw-rv" style={{ backgroundImage: `url(${calendula})` }}><span className="hw-img-cap">{ar ? 'مزارعنا في بني سويف' : 'Our farms, Beni Suef'}</span></div>
                         <div className="hw-pts hw-grid">
@@ -319,7 +320,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
             <section id="products" className="hw-sec">
                 <div className="hw-wrap">
                     <p className="hw-kick hw-rv">{ar ? '03 · منتجاتنا' : '03 · Our products'}</p>
-                    <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'أربع مجموعات، وأكثر من ثلاثين صنفًا.' : 'Four groups, more than thirty products.'}</h2>
+                    <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'أربع مجموعات تغطي ما يحتاجه خط إنتاجك.' : 'Four groups to cover your production line.'}</h2>
                     <div className="hw-cats hw-grid">
                         {CATS.map((c) => <React.Fragment key={c.id}>
                             <button type="button" aria-expanded={sel === c.id} className={'hw-catc hw-rv' + (sel === c.id ? ' is-sel' : '')} onClick={() => setSel(sel === c.id ? null : c.id)} style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
@@ -360,7 +361,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
             <section id="process" className="hw-sec">
                 <div className="hw-wrap">
                     <p className="hw-kick hw-rv">{ar ? '04 · رحلة الشحنة' : '04 · From farm to port'}</p>
-                    <h2 className="hw-rv" style={{ marginBottom: 64 }}>{ar ? 'خمس خطوات، ونحن مسؤولون عنها كلها.' : 'Five steps, and we own every one.'}</h2>
+                    <h2 className="hw-rv" style={{ marginBottom: 64 }}>{ar ? 'خمس خطوات، ومسؤولية واحدة أمامك.' : 'Five steps, one party accountable to you.'}</h2>
                     <div className="hw-steps">
                         {JOURNEY.map((s, i) => <div key={s.n} className={'hw-step hw-rv' + (i % 2 ? ' is-flip' : '')}>
                             <div className="hw-step-img" style={{ backgroundImage: `url(${s.img})` }} />
