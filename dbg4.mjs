@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const exe = process.env.HOME + '/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.on('pageerror', e => console.log('PAGEERROR:', String(e).slice(0, 300)));
+await page.goto(process.argv[2], { waitUntil: 'networkidle' });
+await page.waitForTimeout(2200);
+await page.screenshot({ path: '/tmp/h3-hero.png' });
+const f = page.frames().find(fr => fr.url().includes('instinctusercontent')) || page.frames()[1];
+await f.locator('.hw-catc').first().scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+await f.locator('.hw-catc').first().click(); await page.waitForTimeout(900);
+await page.screenshot({ path: '/tmp/h3-gal.png' });
+await page.setViewportSize({ width: 390, height: 844 });
+await f.locator('.hw-hero').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+await page.screenshot({ path: '/tmp/h3-mobile.png' });
+await browser.close(); console.log('done');

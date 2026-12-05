@@ -91,6 +91,33 @@ const ITEMS: Item[] = [
     { c: 'roots', ar: 'الكراث', en: 'Leek', la: 'Allium ampeloprasum', part: b('الساق', 'Stem') },
 ];
 
+
+const GAL: Record<Cat, { img: string; t: B }[]> = {
+    herbs: [
+        { img: '/photos/prod/marjoram.jpg', t: b('المردقوش', 'Marjoram') },
+        { img: '/photos/prod/mint.jpg', t: b('النعناع', 'Mint') },
+        { img: '/photos/prod/thyme.jpg', t: b('الزعتر', 'Thyme') },
+        { img: '/photos/prod/rosemary.jpg', t: b('إكليل الجبل', 'Rosemary') },
+    ],
+    flowers: [
+        { img: '/photos/prod/chamomile.jpg', t: b('البابونج', 'Chamomile') },
+        { img: '/photos/prod/hibiscus.jpg', t: b('الكركديه', 'Hibiscus') },
+        { img: '/photos/prod/calendula.jpg', t: b('القطيفة (الكاليندولا)', 'Calendula (marigold)') },
+    ],
+    seeds: [
+        { img: '/photos/prod/anise.jpg', t: b('اليانسون', 'Anise') },
+        { img: '/photos/prod/fennel.jpg', t: b('الشمر', 'Fennel') },
+        { img: '/photos/prod/cumin.jpg', t: b('الكمون', 'Cumin') },
+        { img: '/photos/prod/sesame.jpg', t: b('السمسم', 'Sesame') },
+    ],
+    roots: [
+        { img: '/photos/prod/liquorice.jpg', t: b('العرقسوس', 'Liquorice') },
+        { img: '/photos/prod/henna.jpg', t: b('الحناء', 'Henna') },
+        { img: '/photos/prod/blacklime.jpg', t: b('الليمون الأسود', 'Black lime') },
+        { img: '/photos/prod/garlic.jpg', t: b('الثوم', 'Garlic') },
+    ],
+};
+
 const FARM_PTS: { t: B; d: B }[] = [
     { t: b('نزرع تحت إشرافنا', 'Grown under our supervision'), d: b('مقرنا ومزارعنا في بني سويف، فنعرف من أي حقل جاء كل ما نشحنه.', 'Our headquarters and farms are in Beni Suef, so we know which field every shipment came from.') },
     { t: b('نحصد عند النضج', 'Harvested at maturity'), d: b('لكل نبات موعد حصاد يحفظ زيته العطري ولونه، ونلتزم به.', 'Each plant has a harvest window that keeps its aroma and colour, and we keep to it.') },
@@ -164,6 +191,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
     const ref = useReveal(lang);
     const [open, setOpen] = useState<number | null>(0);
     const [cat2, setCat2] = useState(false);
+    const [sel, setSel] = useState<Cat | null>(null);
     const t = (x: B) => x[lang];
     const ar = lang === 'ar';
     useEffect(() => {
@@ -179,6 +207,14 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
         document.addEventListener('click', onClick);
         return () => document.removeEventListener('click', onClick);
     }, []);
+    useEffect(() => {
+        const nav = document.querySelector('.hw-nav');
+        if (!nav) return;
+        const on = () => nav.classList.toggle('is-scrolled', window.scrollY > 60);
+        on();
+        window.addEventListener('scroll', on, { passive: true });
+        return () => window.removeEventListener('scroll', on);
+    }, [lang]);
     const { scrollYProgress } = useScroll();
     const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
     const lenisRef = useRef<Lenis | null>(null);
@@ -211,7 +247,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
         <motion.div className="hw-progress" style={{ scaleX: bar }} />
         <div className={'hw ' + (ar ? 'hw-ar' : 'hw-en')} ref={ref}>
             <header className="hw-nav">
-                <img className="hw-logo" src={logoDark} alt="Herb Wonders" />
+                <img className="hw-logo hw-logo-w" src={logoWhite} alt="Herb Wonders" /><img className="hw-logo hw-logo-d" src={logoDark} alt="Herb Wonders" />
                 <nav aria-label="sections">{NAV.map((n) => <a key={n.id} href={'#' + n.id}>{t(n.l)}</a>)}</nav>
                 <div className="hw-nav-r">
                     <button type="button" className="hw-lang" onClick={() => { const n = ar ? 'en' : 'ar'; setLang(n); router.replace('/' + n, { scroll: false }); }} aria-label="Language">{ar ? 'EN' : 'عربي'}</button>
@@ -219,7 +255,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                 </div>
             </header>
 
-            <section className="hw-hero">
+            <section className="hw-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(7,39,26,.74) 0%, rgba(7,39,26,.3) 34%, rgba(7,39,26,.34) 62%, rgba(7,39,26,.82) 100%), url(${hero})` }}>
                 <div className="hw-hero-in">
                     <BlurFade delay={0.05} inView>
                         <div className="hw-chip"><i />
@@ -235,7 +271,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                     <BlurFade delay={0.35} inView>
                         <div className="hw-cta">
                             <a className="hw-btn hw-btn-p" href="#products">{ar ? 'استعرض المنتجات' : 'Explore products'}</a>
-                            <a className="hw-btn hw-btn-o" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open company profile'}</a>
+                            <a className="hw-btn hw-btn-ow" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open company profile'}</a>
                         </div>
                     </BlurFade>
                 </div>
@@ -244,11 +280,6 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                     <a className="hw-stat hw-rv" href="#process"><b><NumberTicker value={5} /></b><span>{ar ? 'خطوات من الحقل للميناء' : 'steps from farm to port'}</span></a>
                     <a className="hw-stat hw-rv" href="#markets"><b>EU</b><span>{ar ? 'مستندات جاهزة لكل سوق' : 'documents ready for every market'}</span></a>
                     <a className="hw-stat hw-rv" href="#contact"><b><NumberTicker value={1} /></b><span>{ar ? 'عينة قبل أي التزام' : 'sample before any commitment'}</span></a>
-                </div>
-                <div className="hw-hero-img hw-rv">
-                    <div className="hw-frame" style={{ backgroundImage: `url(${hero})` }}>
-                        <div className="hw-hero-img-cap"><span>{ar ? 'محاصيل مجففة بعناية، جاهزة للتصدير' : 'Carefully dried crops, ready for export'}</span><span>{ar ? 'بني سويف · مصر' : 'Beni Suef · Egypt'}</span></div>
-                    </div>
                 </div>
             </section>
 
@@ -289,10 +320,17 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                     <p className="hw-kick hw-rv">{ar ? '03 · منتجاتنا' : '03 · Our products'}</p>
                     <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'أربع مجموعات، وأكثر من ثلاثين صنفًا.' : 'Four groups, more than thirty products.'}</h2>
                     <div className="hw-cats hw-grid">
-                        {CATS.map((c) => <a key={c.id} href="#catalog" className="hw-catc hw-rv" style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
-                            <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{ar ? 'شاهد الأصناف ←' : 'See the products →'}</em></div>
-                        </a>)}
+                        {CATS.map((c) => <button key={c.id} type="button" aria-expanded={sel === c.id} className={'hw-catc hw-rv' + (sel === c.id ? ' is-sel' : '')} onClick={() => setSel(sel === c.id ? null : c.id)} style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
+                            <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{sel === c.id ? (ar ? 'إغلاق الصور' : 'Close photos') : (ar ? 'شاهد صور المنتجات' : 'See product photos')}</em></div>
+                        </button>)}
                     </div>
+                    {sel && (() => { const c = CATS.find((x) => x.id === sel)!; return <div className="hw-gal">
+                        <div className="hw-gal-head"><h3>{t(c.t)}</h3><button type="button" className="hw-gal-close" onClick={() => setSel(null)}>{ar ? 'إغلاق' : 'Close'}</button></div>
+                        <div className="hw-gal-grid">
+                            {GAL[c.id].map((g) => <div key={g.img} className="hw-gal-i"><div className="hw-gal-img" style={{ backgroundImage: `url(${g.img})` }} /><div className="hw-gal-lbl"><b>{t(g.t)}</b><small>{ar ? 'منتج مجفف جاهز للتصدير' : 'Dried product, ready for export'}</small></div></div>)}
+                        </div>
+                        <div className="hw-gal-foot"><a className="hw-btn hw-btn-o hw-btn-sm" href="#catalog">{ar ? 'افتح الكتالوج الكامل' : 'Open the full catalog'}</a></div>
+                    </div>; })()}
                 </div>
             </section>
 
