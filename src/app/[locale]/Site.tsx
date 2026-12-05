@@ -175,16 +175,17 @@ function useReveal(dep: unknown) {
     useEffect(() => {
         const root = ref.current;
         if (!root) return;
-        const items = Array.from(root.querySelectorAll<HTMLElement>('.hw-rv:not(.hw-in)'));
-        if (typeof IntersectionObserver === 'undefined') { items.forEach((i) => i.classList.add('hw-in')); return; }
-        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('hw-in'); io.unobserve(e.target); } }), { threshold: 0.1 });
+        const items = Array.from(root.querySelectorAll<HTMLElement>('.hw-rv:not([data-rv])'));
+        const show = (i: HTMLElement) => { i.style.opacity = '1'; i.style.transform = 'none'; i.classList.add('hw-in'); };
+        if (typeof IntersectionObserver === 'undefined') { items.forEach(show); return; }
+        items.forEach((i) => i.setAttribute('data-rv', '1'));
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); io.unobserve(e.target); } }), { threshold: 0.1 });
         items.forEach((i) => io.observe(i));
-        const t = setTimeout(() => items.forEach((i) => i.classList.add('hw-in')), 4000);
+        const t = setTimeout(() => items.forEach(show), 4000);
         return () => { io.disconnect(); clearTimeout(t); };
     }, [dep]);
     return ref;
 }
-
 export default function Site({ initialLang }: { initialLang: Lang }) {
     const router = useRouter();
     const [lang, setLang] = useState<Lang>(initialLang);
@@ -255,7 +256,7 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                 </div>
             </header>
 
-            <section className="hw-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(7,39,26,.74) 0%, rgba(7,39,26,.3) 34%, rgba(7,39,26,.34) 62%, rgba(7,39,26,.82) 100%), url(${hero})` }}>
+            <section className="hw-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(7,39,26,.9) 0%, rgba(7,39,26,.55) 30%, rgba(7,39,26,.52) 58%, rgba(7,39,26,.88) 100%), url(${hero})` }}>
                 <div className="hw-hero-in">
                     <BlurFade delay={0.05} inView>
                         <div className="hw-chip"><i />

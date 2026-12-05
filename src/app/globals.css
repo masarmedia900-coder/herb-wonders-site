@@ -193,6 +193,15 @@ body { background: #fff; }
 .hw-catc em { font-style: normal; font-size: 13.5px; font-weight: 700; color: #fff; border-bottom: 2px solid var(--gold); padding-bottom: 2px; }
 
 
+
+/* Readability upgrades over the photo */
+.hw-nav nav a { text-shadow: 0 1px 12px rgba(7,39,26,.65); }
+.hw-nav .hw-logo { filter: drop-shadow(0 1px 10px rgba(7,39,26,.55)); }
+.hw-nav.is-scrolled nav a, .hw-nav.is-scrolled .hw-logo { text-shadow: none; filter: none; }
+.hw-hero h1 { text-shadow: 0 2px 14px rgba(7,39,26,.55), 0 4px 44px rgba(7,39,26,.5); }
+.hw-hero .hw-lead { text-shadow: 0 1px 10px rgba(7,39,26,.6), 0 2px 26px rgba(7,39,26,.45); }
+.hw-hero .hw-btn { box-shadow: 0 8px 26px -10px rgba(7,39,26,.7); }
+
 /* Product gallery (expandable group photos) */
 button.hw-catc { border: 0; padding: 0; width: 100%; text-align: start; font: inherit; cursor: pointer; }
 .hw-catc.is-sel { outline: 3px solid var(--gold); outline-offset: 4px; }
