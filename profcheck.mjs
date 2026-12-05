@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+import { readFileSync } from 'fs';
+const exe = process.env.HOME + '/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await page.goto(readFileSync('/tmp/profurl.txt', 'utf8').trim(), { waitUntil: 'networkidle' });
+await page.waitForTimeout(2500);
+const f = page.frames().find(fr => fr.url().includes('instinctusercontent')) || page;
+const txt = await f.locator('body').innerText();
+console.log('capital present:', txt.includes('رأس المال') || txt.includes('Capital') || txt.includes('100,000'));
+console.log('registry present:', txt.includes('10340000021863'), 'tax present:', txt.includes('757151574'), 'exporters reg:', txt.includes('600020112'));
+await browser.close(); console.log('done');

@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+import { readFileSync } from 'fs';
+const exe = process.env.HOME + '/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await page.goto(readFileSync('/tmp/purl5.txt', 'utf8').trim(), { waitUntil: 'networkidle' });
+await page.waitForTimeout(2200);
+const f = page.frames().find(fr => fr.url().includes('instinctusercontent')) || page;
+await f.locator('#contact .hw-cta').scrollIntoViewIfNeeded(); await page.waitForTimeout(900);
+await page.screenshot({ path: '/tmp/h8-contact-m2.png' });
+await browser.close(); console.log('done');
