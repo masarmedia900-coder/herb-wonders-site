@@ -321,17 +321,19 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
                     <p className="hw-kick hw-rv">{ar ? '03 · منتجاتنا' : '03 · Our products'}</p>
                     <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'أربع مجموعات، وأكثر من ثلاثين صنفًا.' : 'Four groups, more than thirty products.'}</h2>
                     <div className="hw-cats hw-grid">
-                        {CATS.map((c) => <button key={c.id} type="button" aria-expanded={sel === c.id} className={'hw-catc hw-rv' + (sel === c.id ? ' is-sel' : '')} onClick={() => setSel(sel === c.id ? null : c.id)} style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
-                            <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{sel === c.id ? (ar ? 'إغلاق الصور' : 'Close photos') : (ar ? 'شاهد صور المنتجات' : 'See product photos')}</em></div>
-                        </button>)}
+                        {CATS.map((c) => <React.Fragment key={c.id}>
+                            <button type="button" aria-expanded={sel === c.id} className={'hw-catc hw-rv' + (sel === c.id ? ' is-sel' : '')} onClick={() => setSel(sel === c.id ? null : c.id)} style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
+                                <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{sel === c.id ? (ar ? 'إغلاق الصور' : 'Close photos') : (ar ? 'شاهد صور المنتجات' : 'See product photos')}</em></div>
+                            </button>
+                            {sel === c.id && <div className="hw-gal" ref={(el) => { if (el) setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 120); }}>
+                                <div className="hw-gal-head"><h3>{t(c.t)}</h3><button type="button" className="hw-gal-close" onClick={() => setSel(null)}>{ar ? 'إغلاق' : 'Close'}</button></div>
+                                <div className="hw-gal-grid">
+                                    {GAL[c.id].map((g) => <div key={g.img} className="hw-gal-i"><div className="hw-gal-img" style={{ backgroundImage: `url(${g.img})` }} /><div className="hw-gal-lbl"><b>{t(g.t)}</b><small>{ar ? 'منتج مجفف جاهز للتصدير' : 'Dried product, ready for export'}</small></div></div>)}
+                                </div>
+                                <div className="hw-gal-foot"><a className="hw-btn hw-btn-o hw-btn-sm" href="#catalog">{ar ? 'افتح الكتالوج الكامل' : 'Open the full catalog'}</a></div>
+                            </div>}
+                        </React.Fragment>)}
                     </div>
-                    {sel && (() => { const c = CATS.find((x) => x.id === sel)!; return <div className="hw-gal">
-                        <div className="hw-gal-head"><h3>{t(c.t)}</h3><button type="button" className="hw-gal-close" onClick={() => setSel(null)}>{ar ? 'إغلاق' : 'Close'}</button></div>
-                        <div className="hw-gal-grid">
-                            {GAL[c.id].map((g) => <div key={g.img} className="hw-gal-i"><div className="hw-gal-img" style={{ backgroundImage: `url(${g.img})` }} /><div className="hw-gal-lbl"><b>{t(g.t)}</b><small>{ar ? 'منتج مجفف جاهز للتصدير' : 'Dried product, ready for export'}</small></div></div>)}
-                        </div>
-                        <div className="hw-gal-foot"><a className="hw-btn hw-btn-o hw-btn-sm" href="#catalog">{ar ? 'افتح الكتالوج الكامل' : 'Open the full catalog'}</a></div>
-                    </div>; })()}
                 </div>
             </section>
 
