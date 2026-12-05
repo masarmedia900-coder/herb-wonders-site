@@ -3,6 +3,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, useScroll, useSpring } from 'motion/react';
 import Lenis from 'lenis';
+import { Marquee } from '@/components/magicui/marquee';
+import { NumberTicker } from '@/components/magicui/number-ticker';
+import { BlurFade } from '@/components/magicui/blur-fade';
+import { BorderBeam } from '@/components/magicui/border-beam';
+import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text';
+
 const hero = '/photos/hero.jpg';
 const hibiscus = '/photos/hibiscus.jpg';
 const marjoram = '/photos/marjoram.jpg';
@@ -15,6 +21,7 @@ const port = '/photos/port.jpg';
 const europe = '/photos/europe.jpg';
 const about = '/photos/about.jpg';
 const drying = '/photos/drying.jpg';
+const logoDark = '/photos/logo-dark.png';
 const logoWhite = '/photos/logo-white.png';
 
 const PROFILE_URL = 'https://files.instinct.com/lpsiju1fhpfy-herb-wonders-company-profile';
@@ -136,25 +143,6 @@ const FAQ: { q: B; a: B }[] = [
     { q: b('هل شركتكم مسجلة رسميًا؟', 'Is the company officially registered?'), a: b('نعم. هيرب واندرز مقيدة في سجل المصدرين بمصر، وبياناتها الرسمية معروضة في قسم بيانات الشركة.', 'Yes. Herb Wonders is entered in Egypt’s exporters register and its official data is shown in the company data section.') },
 ];
 
-function Count({ to }: { to: number }) {
-    const r = useRef<HTMLSpanElement>(null);
-    useEffect(() => {
-        const el = r.current;
-        if (!el || !('IntersectionObserver' in window)) return;
-        let done = false;
-        const io = new IntersectionObserver((ents) => {
-            if (done || !ents.some((e) => e.isIntersecting)) return;
-            done = true; io.disconnect(); el.textContent = '0';
-            const t0 = performance.now();
-            const tick = (t: number) => { const p = Math.min(1, (t - t0) / 900); el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); };
-            requestAnimationFrame(tick);
-        }, { threshold: 0.4 });
-        io.observe(el);
-        return () => io.disconnect();
-    }, [to]);
-    return <span ref={r}>{to}</span>;
-}
-
 function useReveal(dep: unknown) {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -213,143 +201,197 @@ export default function Site({ initialLang }: { initialLang: Lang }) {
     }, [lang, cat2]);
     useEffect(() => {
         if (!('IntersectionObserver' in window)) return;
-        const els = Array.from(document.querySelectorAll<HTMLElement>('.hw-about-img,.hw-farm-img,.hw-step-img,.hw-catc'));
+        const els = Array.from(document.querySelectorAll<HTMLElement>('.hw-img,.hw-step-img'));
         const th = Array.from({ length: 21 }, (_, i) => i / 20);
         const io = new IntersectionObserver((ents) => ents.forEach((en) => (en.target as HTMLElement).style.setProperty('--pp', (25 + en.intersectionRatio * 50).toFixed(0) + '%')), { threshold: th });
         els.forEach((p) => io.observe(p));
         return () => io.disconnect();
     }, [lang]);
     return <div lang={lang} dir={ar ? 'rtl' : 'ltr'}>
+        <motion.div className="hw-progress" style={{ scaleX: bar }} />
         <div className={'hw ' + (ar ? 'hw-ar' : 'hw-en')} ref={ref}>
             <header className="hw-nav">
-                <img className="hw-logo" src={logoWhite} alt="Herb Wonders" />
+                <img className="hw-logo" src={logoDark} alt="Herb Wonders" />
                 <nav aria-label="sections">{NAV.map((n) => <a key={n.id} href={'#' + n.id}>{t(n.l)}</a>)}</nav>
                 <div className="hw-nav-r">
                     <button type="button" className="hw-lang" onClick={() => { const n = ar ? 'en' : 'ar'; setLang(n); router.replace('/' + n, { scroll: false }); }} aria-label="Language">{ar ? 'EN' : 'عربي'}</button>
-                    <a className="hw-btn hw-btn-gold hw-nav-cta" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
+                    <a className="hw-btn hw-btn-p hw-btn-sm" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
                 </div>
             </header>
 
-            <section className="hw-hero" style={{ backgroundImage: `url(${hero})` }}>
-                <div className="hw-hero-shade" />
+            <section className="hw-hero">
                 <div className="hw-hero-in">
-                    <p className="hw-eyebrow hw-rv"><i />{ar ? 'مصدّر مصري للأعشاب والنباتات الطبية والعطرية' : 'Egyptian exporter of medicinal and aromatic plants'}</p>
-                    <h1 className="hw-rv">{ar ? <>أعشاب مصرية،<br /><em>بمعايير أوروبا.</em></> : <>Egyptian herbs,<br /><em>to European standards.</em></>}</h1>
-                    <p className="hw-lead hw-rv">{ar ? 'من مزارعنا إلى مصانع الأغذية والمكملات والعناية والصناعات العشبية حول العالم. منتجاتنا مجففة فقط. نزرع ونجفّف ونفرز ونعبّئ ونشحن، ونكتب لك المواصفات قبل أن تشتري.' : 'From our farms to food, supplement, personal-care and herbal manufacturers worldwide. We supply dried products only. We grow, dry, sort, pack and ship, and put the specification in writing before you buy.'}</p>
-                    <div className="hw-cta hw-rv">
-                        <a className="hw-btn hw-btn-gold" href="#products">{ar ? 'استعرض المنتجات' : 'Explore products'}</a>
-                        <a className="hw-btn hw-btn-ghost" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open company profile'}</a>
+                    <BlurFade delay={0.05} inView>
+                        <div className="hw-chip"><i />
+                            <AnimatedShinyText shimmerWidth={140}>{ar ? 'مصدّر مصري للأعشاب والنباتات الطبية والعطرية' : 'Egyptian exporter of medicinal and aromatic plants'}</AnimatedShinyText>
+                        </div>
+                    </BlurFade>
+                    <BlurFade delay={0.15} inView>
+                        <h1>{ar ? <>أعشاب مصرية،<br /><strong>بمعايير أوروبا.</strong></> : <>Egyptian herbs,<br /><strong>to European standards.</strong></>}</h1>
+                    </BlurFade>
+                    <BlurFade delay={0.25} inView>
+                        <p className="hw-lead" style={{ margin: '0 auto' }}>{ar ? 'من مزارعنا إلى مصانع الأغذية والمكملات والعناية والصناعات العشبية حول العالم. منتجاتنا مجففة فقط. نزرع ونجفّف ونفرز ونعبّئ ونشحن، ونكتب لك المواصفات قبل أن تشتري.' : 'From our farms to food, supplement, personal-care and herbal manufacturers worldwide. We supply dried products only. We grow, dry, sort, pack and ship, and put the specification in writing before you buy.'}</p>
+                    </BlurFade>
+                    <BlurFade delay={0.35} inView>
+                        <div className="hw-cta">
+                            <a className="hw-btn hw-btn-p" href="#products">{ar ? 'استعرض المنتجات' : 'Explore products'}</a>
+                            <a className="hw-btn hw-btn-o" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open company profile'}</a>
+                        </div>
+                    </BlurFade>
+                </div>
+                <div className="hw-hero-stats hw-grid">
+                    <a className="hw-stat hw-rv" href="#catalog"><b><NumberTicker value={ITEMS.length} /></b><span>{ar ? 'صنفًا في الكتالوج' : 'products in the catalog'}</span></a>
+                    <a className="hw-stat hw-rv" href="#process"><b><NumberTicker value={5} /></b><span>{ar ? 'خطوات من الحقل للميناء' : 'steps from farm to port'}</span></a>
+                    <a className="hw-stat hw-rv" href="#markets"><b>EU</b><span>{ar ? 'مستندات جاهزة لكل سوق' : 'documents ready for every market'}</span></a>
+                    <a className="hw-stat hw-rv" href="#contact"><b><NumberTicker value={1} /></b><span>{ar ? 'عينة قبل أي التزام' : 'sample before any commitment'}</span></a>
+                </div>
+                <div className="hw-hero-img hw-rv">
+                    <div className="hw-frame" style={{ backgroundImage: `url(${hero})` }}>
+                        <div className="hw-hero-img-cap"><span>{ar ? 'محاصيل مجففة بعناية، جاهزة للتصدير' : 'Carefully dried crops, ready for export'}</span><span>{ar ? 'بني سويف · مصر' : 'Beni Suef · Egypt'}</span></div>
                     </div>
                 </div>
-                <div className="hw-index" aria-hidden="false">
-                    {[[String(ITEMS.length), b('صنفًا في الكتالوج', 'products in the catalog'), '#catalog'], ['5', b('خطوات من الحقل للميناء', 'steps from farm to port'), '#process'], ['EU', b('مستندات جاهزة لكل سوق', 'documents ready for every market'), '#markets'], ['1', b('عينة قبل أي التزام', 'sample before any commitment'), '#contact']].map(([n, l, h], i) => <a key={i} href={h as string}><b>{/^\d+$/.test(n as string) ? <Count to={Number(n)} /> : (n as string)}</b><span>{t(l as B)}</span></a>)}
-                </div>
-                <svg className="hw-hero-line" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 60 10, 110 60, 180 30 S 320 0, 400 24" /></svg>
             </section>
 
-            <div className="hw-ticker" aria-hidden="true"><div className="hw-ticker-track">{[...TICKER, ...TICKER, ...TICKER].map((x, i) => <span key={i}>{t(x)}<i>✦</i></span>)}</div></div>
+            <div className="hw-ticker" aria-hidden="true">
+                <Marquee pauseOnHover repeat={3} className="[--duration:36s] [--gap:0rem]">
+                    {TICKER.map((x, i) => <span key={i} className="hw-ticker-item">{t(x)}<i>✦</i></span>)}
+                </Marquee>
+            </div>
 
-            <section id="about" className="hw-sec hw-about">
-                <div className="hw-about-img hw-rv" style={{ backgroundImage: `url(${about})` }} />
-                <div className="hw-about-txt">
-                    <p className="hw-kick hw-rv">{ar ? '01 · من نحن' : '01 · Who we are'}</p>
-                    <h2 className="hw-rv">{ar ? 'مصدّر مصري متخصص في النباتات الطبية والعطرية.' : 'An Egyptian exporter focused on medicinal and aromatic plants.'}</h2>
-                    <p className="hw-rv">{ar ? 'هيرب واندرز شركة مصرية متخصصة في تصدير الأعشاب والنباتات الطبية والعطرية: البابونج والكركديه والنعناع والمردقوش واليانسون والشمر وغيرها.' : 'Herb Wonders is an Egyptian company that exports herbs and medicinal and aromatic plants: chamomile, hibiscus, mint, marjoram, anise, fennel and more.'}</p>
-                    <p className="hw-rv">{ar ? 'نتحكم في المنتج من الحقل حتى الحاوية، فنعرف ما نبيعه ونكتب في المواصفات ما نستطيع الوفاء به. نخدم المستوردين وشركات الأغذية والمكملات والأدوية العشبية ومستحضرات العناية والتوابل، ونبني معهم علاقة طويلة تبدأ بعينة وتنتهي بتوريد منتظم.' : 'We control the product from field to container, so we know what we sell and write into the specification only what we can deliver. We serve importers and food, supplement, herbal-medicine, personal-care and spice companies, and build a long relationship that starts with a sample and ends in regular supply.'}</p>
-                    <div className="hw-about-pts hw-rv"><span>{ar ? 'عينة قبل الصفقة' : 'Sample before the deal'}</span><span>{ar ? 'مواصفات مكتوبة' : 'Written specifications'}</span><span>{ar ? 'مقيدون في سجل المصدرين' : 'Registered exporter'}</span></div>
-                </div>
-            </section>
-
-            <section id="farms" className="hw-sec hw-farms">
-                <p className="hw-kick hw-gold hw-rv">{ar ? '02 · مزارعنا' : '02 · Our farms'}</p>
-                <h2 className="hw-rv">{ar ? 'الجودة تبدأ من الحقل.' : 'Quality starts in the field.'}</h2>
-                <div className="hw-farms-grid">
-                    <div className="hw-farm-img hw-rv" style={{ backgroundImage: `url(${calendula})` }}><span>{ar ? 'مزارعنا في بني سويف' : 'Our farms, Beni Suef'}</span></div>
-                    <div className="hw-farm-pts">{FARM_PTS.map((f, i) => <div key={i} className="hw-rv"><b>0{i + 1}</b><h3>{t(f.t)}</h3><p>{t(f.d)}</p></div>)}</div>
+            <section id="about" className="hw-sec">
+                <div className="hw-wrap hw-about">
+                    <div className="hw-img hw-rv" style={{ backgroundImage: `url(${about})` }}><span className="hw-img-cap">{ar ? 'فرز وتجهيز المحصول' : 'Sorting and preparing the crop'}</span></div>
+                    <div>
+                        <p className="hw-kick hw-rv">{ar ? '01 · من نحن' : '01 · Who we are'}</p>
+                        <h2 className="hw-rv">{ar ? 'مصدّر مصري متخصص في النباتات الطبية والعطرية.' : 'An Egyptian exporter focused on medicinal and aromatic plants.'}</h2>
+                        <p className="hw-rv">{ar ? 'هيرب واندرز شركة مصرية متخصصة في تصدير الأعشاب والنباتات الطبية والعطرية: البابونج والكركديه والنعناع والمردقوش واليانسون والشمر وغيرها.' : 'Herb Wonders is an Egyptian company that exports herbs and medicinal and aromatic plants: chamomile, hibiscus, mint, marjoram, anise, fennel and more.'}</p>
+                        <p className="hw-rv">{ar ? 'نتحكم في المنتج من الحقل حتى الحاوية، فنعرف ما نبيعه ونكتب في المواصفات ما نستطيع الوفاء به. نخدم المستوردين وشركات الأغذية والمكملات والأدوية العشبية ومستحضرات العناية والتوابل، ونبني معهم علاقة طويلة تبدأ بعينة وتنتهي بتوريد منتظم.' : 'We control the product from field to container, so we know what we sell and write into the specification only what we can deliver. We serve importers and food, supplement, herbal-medicine, personal-care and spice companies, and build a long relationship that starts with a sample and ends in regular supply.'}</p>
+                        <div className="hw-tags hw-rv"><span>{ar ? 'عينة قبل الصفقة' : 'Sample before the deal'}</span><span>{ar ? 'مواصفات مكتوبة' : 'Written specifications'}</span><span>{ar ? 'مقيدون في سجل المصدرين' : 'Registered exporter'}</span></div>
+                    </div>
                 </div>
             </section>
 
-            <section id="products" className="hw-sec hw-prod">
-                <p className="hw-kick hw-rv">{ar ? '03 · منتجاتنا' : '03 · Our products'}</p>
-                <h2 className="hw-rv">{ar ? 'أربع مجموعات، وأكثر من ثلاثين صنفًا.' : 'Four groups, more than thirty products.'}</h2>
-                <div className="hw-cats">{CATS.map((c) => <a key={c.id} href="#catalog" className="hw-catc hw-rv" style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
-                    <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{ar ? 'شاهد الأصناف ←' : 'See the products →'}</em></div>
-                </a>)}</div>
-            </section>
-
-            <section id="catalog" className="hw-sec hw-cat">
-                <div className="hw-cat-head hw-rv">
-                    <div><p className="hw-kick">{ar ? 'كتالوج المنتجات' : 'Product catalog'}</p><h2>{ar ? 'الكتالوج الكامل.' : 'The full catalog.'}</h2>
-                        <p className="hw-lead hw-dim">{ar ? `${ITEMS.length} صنفًا بالاسم العربي والإنجليزي والعلمي والجزء المستخدم.` : `${ITEMS.length} products with Arabic, English and botanical names and the part used.`}</p></div>
-                    <button type="button" className="hw-btn hw-btn-gold hw-cat-btn" aria-expanded={cat2} onClick={() => setCat2(!cat2)}>{cat2 ? (ar ? 'إغلاق الكتالوج' : 'Close catalog') : (ar ? 'افتح الكتالوج' : 'Open catalog')}<i aria-hidden="true">{cat2 ? '−' : '+'}</i></button>
-                </div>
-                {cat2 && <div className="hw-cat-body">
-                    {CATS.map((c) => <div key={c.id} className="hw-cat-grp">
-                        <div className="hw-cat-gh"><h3>{t(c.t)}</h3><small>{t(c.forms)}</small></div>
-                        <div className="hw-cat-rows">
-                            {ITEMS.filter((i) => i.c === c.id).map((i, ri) => <div key={i.en} className="hw-cat-r" style={{ animationDelay: (ri * 26) + 'ms' }}><span><b>{ar ? i.ar : i.en}</b><small>{ar ? i.en : i.ar}</small></span><span className="hw-lat">{i.la}</span><span>{t(i.part)}</span></div>)}
+            <section id="farms" className="hw-sec hw-sec--tint">
+                <div className="hw-wrap">
+                    <p className="hw-kick hw-rv">{ar ? '02 · مزارعنا' : '02 · Our farms'}</p>
+                    <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'الجودة تبدأ من الحقل.' : 'Quality starts in the field.'}</h2>
+                    <div className="hw-farms-grid">
+                        <div className="hw-img hw-rv" style={{ backgroundImage: `url(${calendula})` }}><span className="hw-img-cap">{ar ? 'مزارعنا في بني سويف' : 'Our farms, Beni Suef'}</span></div>
+                        <div className="hw-pts hw-grid">
+                            {FARM_PTS.map((f, i) => <div key={i} className="hw-pt hw-rv"><b>0{i + 1}</b><div><h3>{t(f.t)}</h3><p>{t(f.d)}</p></div></div>)}
                         </div>
-                    </div>)}
-                    <p className="hw-cat-foot">{ar ? 'الأصناف والمواصفات الدقيقة تُؤكَّد في عرض السعر.' : 'Exact specifications are confirmed in the quotation.'}</p>
-                    <a className="hw-btn hw-btn-gold" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
-                </div>}
+                    </div>
+                </div>
+            </section>
+
+            <section id="products" className="hw-sec">
+                <div className="hw-wrap">
+                    <p className="hw-kick hw-rv">{ar ? '03 · منتجاتنا' : '03 · Our products'}</p>
+                    <h2 className="hw-rv" style={{ marginBottom: 48 }}>{ar ? 'أربع مجموعات، وأكثر من ثلاثين صنفًا.' : 'Four groups, more than thirty products.'}</h2>
+                    <div className="hw-cats hw-grid">
+                        {CATS.map((c) => <a key={c.id} href="#catalog" className="hw-catc hw-rv" style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
+                            <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{ar ? 'شاهد الأصناف ←' : 'See the products →'}</em></div>
+                        </a>)}
+                    </div>
+                </div>
+            </section>
+
+            <section id="catalog" className="hw-sec hw-sec--tint">
+                <div className="hw-wrap">
+                    <div className="hw-cat-head hw-rv">
+                        <div><p className="hw-kick">{ar ? 'كتالوج المنتجات' : 'Product catalog'}</p><h2 style={{ marginBottom: 12 }}>{ar ? 'الكتالوج الكامل.' : 'The full catalog.'}</h2>
+                            <p className="hw-lead">{ar ? `${ITEMS.length} صنفًا بالاسم العربي والإنجليزي والعلمي والجزء المستخدم.` : `${ITEMS.length} products with Arabic, English and botanical names and the part used.`}</p></div>
+                        <button type="button" className="hw-btn hw-btn-p" aria-expanded={cat2} onClick={() => setCat2(!cat2)}>{cat2 ? (ar ? 'إغلاق الكتالوج' : 'Close catalog') : (ar ? 'افتح الكتالوج' : 'Open catalog')}<i aria-hidden="true" style={{ fontStyle: 'normal' }}>{cat2 ? '−' : '+'}</i></button>
+                    </div>
+                    {cat2 && <div>
+                        {CATS.map((c) => <div key={c.id} className="hw-cat-grp">
+                            <div className="hw-cat-gh"><h3>{t(c.t)}</h3><small>{t(c.forms)}</small></div>
+                            <div className="hw-cat-rows">
+                                {ITEMS.filter((i) => i.c === c.id).map((i, ri) => <div key={i.en} className="hw-cat-r" style={{ animationDelay: (ri * 26) + 'ms' }}><span><b>{ar ? i.ar : i.en}</b><small>{ar ? i.en : i.ar}</small></span><span className="hw-lat">{i.la}</span><span>{t(i.part)}</span></div>)}
+                            </div>
+                        </div>)}
+                        <p className="hw-cat-foot">{ar ? 'الأصناف والمواصفات الدقيقة تُؤكَّد في عرض السعر.' : 'Exact specifications are confirmed in the quotation.'}</p>
+                        <a className="hw-btn hw-btn-p" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
+                    </div>}
+                </div>
             </section>
 
             <section id="process" className="hw-sec">
-                <p className="hw-kick hw-rv">{ar ? '04 · رحلة الشحنة' : '04 · From farm to port'}</p>
-                <h2 className="hw-rv">{ar ? 'خمس خطوات، ونحن مسؤولون عنها كلها.' : 'Five steps, and we own every one.'}</h2>
-                <div className="hw-steps">
-                    {JOURNEY.map((s, i) => <div key={s.n} className={'hw-step hw-rv' + (i % 2 ? ' is-flip' : '')}>
-                        <div className="hw-step-img" style={{ backgroundImage: `url(${s.img})` }} />
-                        <div className="hw-step-t"><span>{s.n}</span><h3>{t(s.t)}</h3><p>{t(s.d)}</p></div>
-                    </div>)}
+                <div className="hw-wrap">
+                    <p className="hw-kick hw-rv">{ar ? '04 · رحلة الشحنة' : '04 · From farm to port'}</p>
+                    <h2 className="hw-rv" style={{ marginBottom: 64 }}>{ar ? 'خمس خطوات، ونحن مسؤولون عنها كلها.' : 'Five steps, and we own every one.'}</h2>
+                    <div className="hw-steps">
+                        {JOURNEY.map((s, i) => <div key={s.n} className={'hw-step hw-rv' + (i % 2 ? ' is-flip' : '')}>
+                            <div className="hw-step-img" style={{ backgroundImage: `url(${s.img})` }} />
+                            <div className="hw-step-t"><span>{s.n}</span><h3>{t(s.t)}</h3><p>{t(s.d)}</p></div>
+                        </div>)}
+                    </div>
                 </div>
             </section>
 
-            <section id="markets" className="hw-sec hw-eu" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,26,19,.9), rgba(8,26,19,.96)), url(${europe})` }}>
-                <p className="hw-kick hw-gold hw-rv">{ar ? '05 · الأسواق' : '05 · Markets'}</p>
-                <h2 className="hw-rv">{ar ? 'المستورد الأوروبي يسأل عن التفاصيل. نجيب قبل أن يسأل.' : 'European importers ask about detail. We answer before they ask.'}</h2>
-                <p className="hw-lead hw-rv">{ar ? 'أوروبا من أكثر الأسواق تدقيقًا في سلامة الأعشاب. لذلك نبني الشحنة من البداية على ما يطلبه المشتري هناك.' : 'Europe is one of the strictest markets for herb safety, so we build every shipment around what buyers there require.'}</p>
-                <div className="hw-eu-grid">{EU.map((e, i) => <div key={i} className="hw-eu-i hw-rv"><span>0{i + 1}</span><h3>{t(e.t)}</h3><p>{t(e.d)}</p></div>)}</div>
-                <h3 className="hw-sub hw-rv">{ar ? 'وكل أسواق العالم' : 'And every market worldwide'}</h3>
-                <div className="hw-mk">{MARKETS.map((m, i) => <div key={i} className="hw-mk-i hw-rv"><b>{t(m.t)}</b><span>{t(m.d)}</span></div>)}</div>
+            <section id="markets" className="hw-sec hw-dark">
+                <div className="hw-wrap">
+                    <p className="hw-kick hw-kick--gold hw-rv">{ar ? '05 · الأسواق' : '05 · Markets'}</p>
+                    <h2 className="hw-rv">{ar ? 'المستورد الأوروبي يسأل عن التفاصيل. نجيب قبل أن يسأل.' : 'European importers ask about detail. We answer before they ask.'}</h2>
+                    <p className="hw-lead hw-rv">{ar ? 'أوروبا من أكثر الأسواق تدقيقًا في سلامة الأعشاب. لذلك نبني الشحنة من البداية على ما يطلبه المشتري هناك.' : 'Europe is one of the strictest markets for herb safety, so we build every shipment around what buyers there require.'}</p>
+                    <div className="hw-eu-grid hw-grid">
+                        {EU.map((e, i) => <div key={i} className="hw-eu-i hw-rv"><span>0{i + 1}</span><h3>{t(e.t)}</h3><p>{t(e.d)}</p></div>)}
+                    </div>
+                    <h3 className="hw-sub hw-rv">{ar ? 'وكل أسواق العالم' : 'And every market worldwide'}</h3>
+                    <div className="hw-mk hw-grid">
+                        {MARKETS.map((m, i) => <div key={i} className="hw-mk-i hw-rv"><b>{t(m.t)}</b><span>{t(m.d)}</span></div>)}
+                    </div>
+                </div>
             </section>
 
-            <section id="profile" className="hw-sec hw-prof">
-                <div className="hw-prof-in hw-rv" style={{ backgroundImage: `linear-gradient(90deg, rgba(12,36,27,.92), rgba(12,36,27,.75)), url(${bulk})` }}>
-                    <div><p className="hw-kick hw-gold">{ar ? 'الملف التعريفي' : 'Company profile'}</p>
-                    <h2>{ar ? 'تعرّف على هيرب واندرز في ملف واحد.' : 'Get to know Herb Wonders in one document.'}</h2>
-                    <p className="hw-lead">{ar ? 'قصة الشركة ومزارعها ومنتجاتها وخطوات الشحن وبياناتها الرسمية، بتصميم جاهز للقراءة والطباعة.' : 'Our story, farms, products, shipping steps and official data, ready to read and print.'}</p></div>
-                    <a className="hw-btn hw-btn-gold" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open the profile'}</a>
+            <section id="profile" className="hw-sec hw-sec--sand">
+                <div className="hw-wrap">
+                    <div className="hw-prof-in hw-rv" style={{ backgroundImage: `linear-gradient(90deg, rgba(7,39,26,.94), rgba(7,39,26,.7)), url(${bulk})` }}>
+                        <BorderBeam size={220} duration={9} borderWidth={2} colorFrom="#d9a441" colorTo="#1f9d5f" />
+                        <div><p className="hw-kick hw-kick--gold">{ar ? 'الملف التعريفي' : 'Company profile'}</p>
+                            <h2>{ar ? 'تعرّف على هيرب واندرز في ملف واحد.' : 'Get to know Herb Wonders in one document.'}</h2>
+                            <p className="hw-lead">{ar ? 'قصة الشركة ومزارعها ومنتجاتها وخطوات الشحن وبياناتها الرسمية، بتصميم جاهز للقراءة والطباعة.' : 'Our story, farms, products, shipping steps and official data, ready to read and print.'}</p></div>
+                        <a className="hw-btn hw-btn-gold" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open the profile'}</a>
+                    </div>
                 </div>
             </section>
 
             <section id="company" className="hw-sec">
-                <p className="hw-kick hw-rv">{ar ? '06 · بيانات الشركة' : '06 · Company data'}</p>
-                <h2 className="hw-rv">{ar ? 'شركة مسجلة رسميًا، وبياناتها أمامك.' : 'Officially registered, with the data in front of you.'}</h2>
-                <p className="hw-lead hw-dim hw-rv">{ar ? 'هذه البيانات من بطاقة القيد في سجل المصدرين وبطاقة السجل التجاري.' : 'This data comes from the exporters register card and the commercial registry card.'}</p>
-                <dl className="hw-co hw-rv">{COMPANY.map((c, i) => <div key={i}><dt>{t(c.l)}</dt><dd>{t(c.v)}</dd></div>)}</dl>
-            </section>
-
-            <section id="faq" className="hw-sec hw-sand">
-                <p className="hw-kick hw-rv">{ar ? 'أسئلة المستوردين' : 'Importer questions'}</p>
-                <h2 className="hw-rv">{ar ? 'إجابات قبل أن تسأل.' : 'Answers before you ask.'}</h2>
-                <div className="hw-faq">{FAQ.map((f, i) => <div key={i} className={'hw-faq-i' + (open === i ? ' is-open' : '')}>
-                    <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}><span>{t(f.q)}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
-                    {open === i && <p>{t(f.a)}</p>}
-                </div>)}</div>
-            </section>
-
-            <section id="contact" className="hw-sec hw-contact">
-                <p className="hw-kick hw-gold">{ar ? 'تواصل معنا' : 'Contact'}</p>
-                <h2>{ar ? 'أخبرنا بما تحتاجه، ونرد بعرض سعر.' : 'Tell us what you need and we will reply with a quote.'}</h2>
-                <p className="hw-lead">{ar ? 'اكتب لنا اسم المنتج والكمية التقريبية وبلد الوصول، وسنرجع إليك بالمواصفات والسعر وموعد الشحن.' : 'Send the product, approximate quantity and destination country, and we will come back with specification, price and shipping date.'}</p>
-                <ol className="hw-ct-steps">{(ar ? ['ترسل طلبك', 'نرسل المواصفات وعرض السعر', 'عينة للموافقة', 'إنتاج وشحن'] : ['You send your request', 'We send specification and quote', 'Sample for approval', 'Production and shipping']).map((x, i) => <li key={i}><b>{i + 1}</b>{x}</li>)}</ol>
-                <div className="hw-cta">
-                    <span className="hw-btn hw-btn-gold is-inert" aria-disabled="true">{ar ? 'واتساب · قريبًا' : 'WhatsApp · soon'}</span>
-                    <span className="hw-btn hw-btn-ghost is-inert" aria-disabled="true">{ar ? 'البريد الإلكتروني · قريبًا' : 'Email · soon'}</span>
+                <div className="hw-wrap">
+                    <p className="hw-kick hw-rv">{ar ? '06 · بيانات الشركة' : '06 · Company data'}</p>
+                    <h2 className="hw-rv">{ar ? 'شركة مسجلة رسميًا، وبياناتها أمامك.' : 'Officially registered, with the data in front of you.'}</h2>
+                    <p className="hw-lead hw-rv">{ar ? 'هذه البيانات من بطاقة القيد في سجل المصدرين وبطاقة السجل التجاري.' : 'This data comes from the exporters register card and the commercial registry card.'}</p>
+                    <dl className="hw-co hw-rv">{COMPANY.map((c, i) => <div key={i}><dt>{t(c.l)}</dt><dd>{t(c.v)}</dd></div>)}</dl>
                 </div>
-                <p className="hw-addr">{ar ? 'بيانات التواصل تُضاف هنا قريبًا.' : 'Contact details will be added here soon.'}</p>
+            </section>
+
+            <section id="faq" className="hw-sec hw-sec--tint">
+                <div className="hw-wrap">
+                    <p className="hw-kick hw-rv">{ar ? 'أسئلة المستوردين' : 'Importer questions'}</p>
+                    <h2 className="hw-rv" style={{ marginBottom: 44 }}>{ar ? 'إجابات قبل أن تسأل.' : 'Answers before you ask.'}</h2>
+                    <div className="hw-faq hw-grid">
+                        {FAQ.map((f, i) => <div key={i} className={'hw-faq-i hw-rv' + (open === i ? ' is-open' : '')}>
+                            <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}><span>{t(f.q)}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
+                            {open === i && <p>{t(f.a)}</p>}
+                        </div>)}
+                    </div>
+                </div>
+            </section>
+
+            <section id="contact" className="hw-sec">
+                <div className="hw-wrap hw-center">
+                    <p className="hw-kick hw-kick--gold hw-rv">{ar ? 'تواصل معنا' : 'Contact'}</p>
+                    <h2 className="hw-rv">{ar ? 'أخبرنا بما تحتاجه، ونرد بعرض سعر.' : 'Tell us what you need and we will reply with a quote.'}</h2>
+                    <p className="hw-lead hw-rv">{ar ? 'اكتب لنا اسم المنتج والكمية التقريبية وبلد الوصول، وسنرجع إليك بالمواصفات والسعر وموعد الشحن.' : 'Send the product, approximate quantity and destination country, and we will come back with specification, price and shipping date.'}</p>
+                    <ol className="hw-contact-steps hw-grid" style={{ textAlign: 'start' }}>
+                        {(ar ? ['ترسل طلبك', 'نرسل المواصفات وعرض السعر', 'عينة للموافقة', 'إنتاج وشحن'] : ['You send your request', 'We send specification and quote', 'Sample for approval', 'Production and shipping']).map((x, i) => <li key={i} className="hw-rv"><b>{i + 1}</b>{x}</li>)}
+                    </ol>
+                    <div className="hw-cta hw-rv">
+                        <span className="hw-btn hw-btn-p is-inert" aria-disabled="true">{ar ? 'واتساب · قريبًا' : 'WhatsApp · soon'}</span>
+                        <span className="hw-btn hw-btn-o is-inert" aria-disabled="true">{ar ? 'البريد الإلكتروني · قريبًا' : 'Email · soon'}</span>
+                    </div>
+                    <p className="hw-addr hw-rv">{ar ? 'بيانات التواصل تُضاف هنا قريبًا.' : 'Contact details will be added here soon.'}</p>
+                </div>
             </section>
 
             <footer className="hw-foot"><img className="hw-logo" src={logoWhite} alt="Herb Wonders" /><p>{ar ? 'هيرب واندرز · تصدير الأعشاب والنباتات الطبية والعطرية · مصر' : 'Herb Wonders · Export of herbs and medicinal and aromatic plants · Egypt'}</p><small>{ar ? 'الصور من Pexels وهي صور توضيحية للمنتجات والمراحل، وليست صور منشآت الشركة.' : 'Photos are illustrative stock from Pexels, not images of the company’s facilities.'}</small></footer>

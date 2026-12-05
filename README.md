@@ -14,6 +14,10 @@ Bilingual (Arabic default, English) corporate website for Herb Wonders, an Egypt
 
 Routes: /ar (default) and /en. Production: `npm run build`, deploy on Vercel.
 
+## Design
+- v2 visual layer follows the Foxi theme design language (oxygenna-themes/foxi-astro-theme, MIT): layout system, typography rhythm, cards, chips, buttons.
+- Animated components from Magic UI (magicuidesign/magicui, MIT): Marquee, NumberTicker, BlurFade, BorderBeam, AnimatedShinyText.
+
 ## Notes
 - Photos must be real stock or real company photos. No AI-generated imagery.
 - Contacts section stays empty until the owner supplies details.
