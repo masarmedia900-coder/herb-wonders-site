@@ -1,0 +1,358 @@
+'use client';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion, useScroll, useSpring } from 'motion/react';
+import Lenis from 'lenis';
+const hero = '/photos/hero.jpg';
+const hibiscus = '/photos/hibiscus.jpg';
+const marjoram = '/photos/marjoram.jpg';
+const seeds = '/photos/seeds.jpg';
+const calendula = '/photos/calendula.jpg';
+const farm = '/photos/farm.jpg';
+const pack = '/photos/pack.jpg';
+const bulk = '/photos/bulk.jpg';
+const port = '/photos/port.jpg';
+const europe = '/photos/europe.jpg';
+const about = '/photos/about.jpg';
+const drying = '/photos/drying.jpg';
+const logoWhite = '/photos/logo-white.png';
+
+const PROFILE_URL = 'https://files.instinct.com/lpsiju1fhpfy-herb-wonders-company-profile';
+type Lang = 'ar' | 'en';
+type B = { ar: string; en: string };
+const b = (ar: string, en: string): B => ({ ar, en });
+
+const NAV: { id: string; l: B }[] = [
+    { id: 'about', l: b('من نحن', 'About') },
+    { id: 'farms', l: b('مزارعنا', 'Farms') },
+    { id: 'products', l: b('منتجاتنا', 'Products') },
+    { id: 'process', l: b('رحلة الشحنة', 'Process') },
+    { id: 'markets', l: b('الأسواق', 'Markets') },
+    { id: 'profile', l: b('الملف التعريفي', 'Profile') },
+    { id: 'company', l: b('بيانات الشركة', 'Company data') },
+];
+
+const TICKER: B[] = [b('البابونج', 'Chamomile'), b('الكركديه', 'Hibiscus'), b('النعناع', 'Mint'), b('المردقوش', 'Marjoram'), b('الريحان', 'Basil'), b('اليانسون', 'Anise'), b('الشمر', 'Fennel'), b('الكراوية', 'Caraway'), b('القطيفة', 'Calendula'), b('الكسبرة', 'Coriander'), b('الحلبة', 'Fenugreek'), b('العرقسوس', 'Liquorice')];
+
+type Cat = 'herbs' | 'flowers' | 'seeds' | 'roots';
+const CATS: { id: Cat; t: B; d: B; forms: B; img: string; pos: string }[] = [
+    { id: 'herbs', t: b('أعشاب وأوراق', 'Herbs & leaves'), d: b('النعناع والريحان والمردقوش والزعتر والبقدونس وغيرها.', 'Mint, basil, marjoram, thyme, parsley and more.'), forms: b('أوراق كاملة · مفرومة · مطحونة', 'Whole leaf · cut · ground'), img: marjoram, pos: '50% 50%' },
+    { id: 'flowers', t: b('أزهار', 'Flowers'), d: b('البابونج والكركديه والقطيفة وغيرها.', 'Chamomile, hibiscus, calendula and more.'), forms: b('كاملة · مفرومة · بودرة', 'Whole · cut · powder'), img: hibiscus, pos: '50% 40%' },
+    { id: 'seeds', t: b('بذور وتوابل', 'Seeds & spices'), d: b('اليانسون والشمر والكسبرة والكراوية والكمون وغيرها.', 'Anise, fennel, coriander, caraway, cumin and more.'), forms: b('بذور نظيفة · مطحونة', 'Cleaned seed · ground'), img: seeds, pos: '50% 50%' },
+    { id: 'roots', t: b('جذور وأصناف أخرى', 'Roots & others'), d: b('العرقسوس والسنا والحناء والليمون الأسود وغيرها.', 'Liquorice, senna, henna, black lime and more.'), forms: b('حسب الصنف', 'Depending on the item'), img: pack, pos: '50% 50%' },
+];
+
+type Item = { c: Cat; ar: string; en: string; la: string; part: B };
+const Lv = b('الأوراق', 'Leaves'), Fl = b('الأزهار', 'Flowers'), Sd = b('البذور', 'Seeds');
+const ITEMS: Item[] = [
+    { c: 'herbs', ar: 'الريحان', en: 'Basil', la: 'Ocimum basilicum', part: Lv },
+    { c: 'herbs', ar: 'المردقوش', en: 'Marjoram', la: 'Origanum majorana', part: Lv },
+    { c: 'herbs', ar: 'البقدونس', en: 'Parsley (flat and curly)', la: 'Petroselinum crispum', part: Lv },
+    { c: 'herbs', ar: 'النعناع البلدي', en: 'Spearmint', la: 'Mentha spicata', part: Lv },
+    { c: 'herbs', ar: 'النعناع الفلفلي', en: 'Peppermint', la: 'Mentha piperita', part: Lv },
+    { c: 'herbs', ar: 'الزعتر', en: 'Thyme', la: 'Thymus vulgaris', part: Lv },
+    { c: 'herbs', ar: 'الشبت', en: 'Dill', la: 'Anethum graveolens', part: Lv },
+    { c: 'herbs', ar: 'إكليل الجبل', en: 'Rosemary', la: 'Rosmarinus officinalis', part: Lv },
+    { c: 'herbs', ar: 'حشيشة الليمون', en: 'Lemongrass', la: 'Cymbopogon', part: Lv },
+    { c: 'herbs', ar: 'المريمية', en: 'Sage', la: 'Salvia officinalis', part: Lv },
+    { c: 'herbs', ar: 'الميليسا', en: 'Lemon balm', la: 'Melissa officinalis', part: Lv },
+    { c: 'herbs', ar: 'الأوريجانو', en: 'Oregano', la: 'Origanum vulgare', part: Lv },
+    { c: 'herbs', ar: 'ورق الغار', en: 'Bay leaves', la: 'Laurus nobilis', part: Lv },
+    { c: 'herbs', ar: 'المورينجا', en: 'Moringa', la: 'Moringa oleifera', part: Lv },
+    { c: 'herbs', ar: 'الملوخية', en: 'Molokhia', la: 'Corchorus olitorius', part: Lv },
+    { c: 'herbs', ar: 'الشرفيل', en: 'Chervil', la: 'Anthriscus cerefolium', part: Lv },
+    { c: 'herbs', ar: 'الثوم المعمّر (شيفز)', en: 'Chives', la: 'Allium schoenoprasum', part: Lv },
+    { c: 'herbs', ar: 'الكرفس الجبلي', en: 'Lovage', la: 'Levisticum officinale', part: Lv },
+    { c: 'flowers', ar: 'البابونج', en: 'Chamomile', la: 'Matricaria chamomilla', part: Fl },
+    { c: 'flowers', ar: 'الكركديه', en: 'Hibiscus', la: 'Hibiscus sabdariffa', part: b('الأكواب', 'Calyces') },
+    { c: 'flowers', ar: 'القطيفة (الكاليندولا)', en: 'Calendula (marigold)', la: 'Calendula officinalis', part: Fl },
+    { c: 'flowers', ar: 'ذنب الثور', en: 'Mullein', la: 'Verbascum thapsus', part: Fl },
+    { c: 'seeds', ar: 'اليانسون', en: 'Anise', la: 'Pimpinella anisum', part: Sd },
+    { c: 'seeds', ar: 'الشمر', en: 'Fennel', la: 'Foeniculum vulgare', part: Sd },
+    { c: 'seeds', ar: 'الكسبرة', en: 'Coriander', la: 'Coriandrum sativum', part: Sd },
+    { c: 'seeds', ar: 'الكراوية', en: 'Caraway', la: 'Carum carvi', part: Sd },
+    { c: 'seeds', ar: 'الكمون', en: 'Cumin', la: 'Cuminum cyminum', part: Sd },
+    { c: 'seeds', ar: 'حبة البركة', en: 'Black cumin', la: 'Nigella sativa', part: Sd },
+    { c: 'seeds', ar: 'الحلبة', en: 'Fenugreek', la: 'Trigonella foenum-graecum', part: Sd },
+    { c: 'seeds', ar: 'السمسم', en: 'Sesame', la: 'Sesamum indicum', part: Sd },
+    { c: 'roots', ar: 'العرقسوس', en: 'Liquorice', la: 'Glycyrrhiza glabra', part: b('الجذور', 'Roots') },
+    { c: 'roots', ar: 'السنا', en: 'Senna', la: 'Cassia acutifolia', part: b('الأوراق والقرون', 'Leaves and pods') },
+    { c: 'roots', ar: 'الحناء', en: 'Henna', la: 'Lawsonia inermis', part: Lv },
+    { c: 'roots', ar: 'الليمون الأسود', en: 'Black lime', la: 'Citrus limon', part: b('الثمار', 'Fruit') },
+    { c: 'roots', ar: 'البصل', en: 'Onion', la: 'Allium cepa', part: b('البصلة', 'Bulb') },
+    { c: 'roots', ar: 'الثوم', en: 'Garlic', la: 'Allium sativum', part: b('الفص', 'Cloves') },
+    { c: 'roots', ar: 'الكراث', en: 'Leek', la: 'Allium ampeloprasum', part: b('الساق', 'Stem') },
+];
+
+const FARM_PTS: { t: B; d: B }[] = [
+    { t: b('نزرع تحت إشرافنا', 'Grown under our supervision'), d: b('مقرنا ومزارعنا في بني سويف، فنعرف من أي حقل جاء كل ما نشحنه.', 'Our headquarters and farms are in Beni Suef, so we know which field every shipment came from.') },
+    { t: b('نحصد عند النضج', 'Harvested at maturity'), d: b('لكل نبات موعد حصاد يحفظ زيته العطري ولونه، ونلتزم به.', 'Each plant has a harvest window that keeps its aroma and colour, and we keep to it.') },
+    { t: b('نجفف بعناية', 'Dried with care'), d: b('نجفف النبات بعيدًا عن التراب ونحفظ شكله ورائحته.', 'We dry the crop away from the soil to preserve its shape and aroma.') },
+];
+
+const EU: { t: B; d: B }[] = [
+    { t: b('بقايا المبيدات', 'Pesticide residues'), d: b('نتابع كل حقل بما يناسب الحدود الأوروبية، ونجهّز المستندات التي يطلبها المستورد.', 'We manage each field with EU limits in mind and prepare the documents your importer asks for.') },
+    { t: b('الملوثات والمعادن', 'Contaminants and metals'), d: b('نبني الشحنة من البداية على حدود المعادن الثقيلة وسموم الفطريات في لوائح الغذاء الأوروبية.', 'We build every shipment around the heavy-metal and mycotoxin limits in EU food rules.') },
+    { t: b('نظافة ميكروبية', 'Microbial hygiene'), d: b('فرز وتعبئة في بيئة نظيفة، وعينة تحليل من كل دفعة قبل الشحن.', 'Sorting and packing in a clean environment, with an analysis sample from every batch before shipping.') },
+    { t: b('تتبّع كامل', 'Full traceability'), d: b('رقم دفعة على كل عبوة يربطها بالحقل وتاريخ الحصاد.', 'A batch number on every pack links it to the field and harvest date.') },
+    { t: b('مستندات الشحن', 'Shipping documents'), d: b('شهادة منشأ وشهادة صحة نباتية وشهادة تحليل وقائمة تعبئة مع الشحنة.', 'Certificate of origin, phytosanitary certificate, analysis certificate and packing list with the shipment.') },
+    { t: b('تعبئة حسب السوق', 'Packing by market'), d: b('أجولة وكراتين وعبوات تجزئة بعلامتك وبمواصفات التغليف التي يطلبها مشتريك.', 'Bags, cartons and retail packs under your brand, to your buyer’s packaging specification.') },
+];
+
+const MARKETS: { t: B; d: B }[] = [
+    { t: b('أوروبا', 'Europe'), d: b('أولويتنا: جودة تناسب مصنعي الأغذية والمكملات ومستحضرات العناية والأدوية العشبية.', 'Our priority: quality for food, supplement, personal-care and herbal-medicine manufacturers.') },
+    { t: b('الخليج والشرق الأوسط', 'Gulf and Middle East'), d: b('شحنات قريبة وسريعة.', 'Short, fast shipping lanes.') },
+    { t: b('آسيا', 'Asia'), d: b('أعشاب وبذور لمصنعي الأغذية والمشروبات.', 'Herbs and seeds for food and beverage makers.') },
+    { t: b('الأمريكتان وأفريقيا', 'Americas and Africa'), d: b('توريد منتظم للمستوردين والموزعين.', 'Regular supply for importers and distributors.') },
+];
+
+const JOURNEY: { n: string; t: B; d: B; img: string }[] = [
+    { n: '01', t: b('الزراعة والحصاد', 'Growing and harvest'), d: b('نزرع ونحصد كل نبات عند النضج المناسب، لأن جودة المنتج تبدأ من الحقل.', 'We grow and harvest each plant at the right maturity, because product quality starts in the field.'), img: farm },
+    { n: '02', t: b('التجفيف', 'Drying'), d: b('نجفف النبات بعيدًا عن التراب للحفاظ على اللون والرائحة.', 'We dry the crop away from the soil to hold its colour and aroma.'), img: drying },
+    { n: '03', t: b('الفرز والتعبئة', 'Sorting and packing'), d: b('نفرز ونزيل الشوائب ونعبّئ وفق مواصفات كل عميل: أجولة أو كراتين أو عبوات تجزئة.', 'We sort, remove impurities and pack to each customer’s specification: bags, cartons or retail packs.'), img: bulk },
+    { n: '04', t: b('التخزين', 'Storage'), d: b('نخزن المحصول المجفف في عبوات محكمة بعيدًا عن الرطوبة حتى موعد الشحن.', 'We store the dried crop in sealed packs away from moisture until it ships.'), img: pack },
+    { n: '05', t: b('الشحن إلى ميناء الوصول', 'Shipping to the port of arrival'), d: b('نجهّز المستندات ونحمّل الحاويات ونتابع الشحنة حتى تصل: بحرًا للكميات الكبيرة وجوًا للعينات والطلبات العاجلة.', 'We prepare documents, load containers and follow the shipment until it arrives: sea for volume, air for samples and urgent orders.'), img: port },
+];
+
+const COMPANY: { l: B; v: B }[] = [
+    { l: b('الاسم التجاري', 'Trade name'), v: b('هيرب واندرز (Herb Wonders)', 'Herb Wonders (هيرب واندرز)') },
+    { l: b('النشاط', 'Activity'), v: b('تصدير النباتات العطرية والمحاصيل الزراعية', 'Export of aromatic plants and agricultural crops') },
+    { l: b('الكيان القانوني', 'Legal form'), v: b('منشأة فردية', 'Sole proprietorship') },
+    { l: b('المقر', 'Head office'), v: b('بني سويف، مركز الفشن، مصر', 'Markaz El-Fashn, Beni Suef, Egypt') },
+    { l: b('رقم السجل التجاري', 'Commercial registry no.'), v: b('10340000021863', '10340000021863') },
+    { l: b('رقم التسجيل الضريبي', 'Tax registration no.'), v: b('757151574', '757151574') },
+    { l: b('القيد في سجل المصدرين', 'Exporters register no.'), v: b('600020112', '600020112') },
+    { l: b('صلاحية القيد', 'Register validity'), v: b('من 7 ديسمبر 2023 حتى 5 نوفمبر 2028', '7 December 2023 to 5 November 2028') },
+    { l: b('رأس المال', 'Capital'), v: b('100,000 جنيه مصري', 'EGP 100,000') },
+];
+
+const FAQ: { q: B; a: B }[] = [
+    { q: b('هل تصدّرون إلى أوروبا؟', 'Do you export to Europe?'), a: b('نعم، السوق الأوروبي أولويتنا. نجهّز المنتج والمستندات التي يطلبها المستورد الأوروبي، ونتفق معك على المواصفات مسبقًا.', 'Yes, Europe is our priority. We prepare the product and documents a European importer asks for, and agree the specification with you up front.') },
+    { q: b('ما الكمية الدنيا للطلب؟', 'What is the minimum order?'), a: b('تختلف حسب المنتج وطريقة الشحن. أرسل لنا ما تحتاجه وسنخبرك بأنسب كمية، سواء حاوية كاملة أو شحنة مجمّعة.', 'It depends on the product and shipping method. Tell us what you need and we will advise the best quantity, full container or consolidated.') },
+    { q: b('هل أستطيع طلب عينة؟', 'Can I request a sample?'), a: b('نعم. نرسل عينة من المنتج الذي يهمك، ونتفق معك على تكلفة الشحن قبل إرسالها.', 'Yes. We send a sample of the product you need and agree the shipping cost before sending.') },
+    { q: b('هل تقدمون عبوات بعلامتي التجارية؟', 'Do you offer private-label packing?'), a: b('نعم. نعبّئ بعلامتك وبالأحجام التي تحتاجها، من الأكياس الصغيرة إلى الأجولة الكبيرة.', 'Yes. We pack under your brand in the sizes you need, from small pouches to large bags.') },
+    { q: b('ما أشكال المنتج المتاحة؟', 'Which forms are available?'), a: b('كامل أو مفروم أو مجروش أو مطحون، حسب استخدامك.', 'Whole, cut, crushed or ground, depending on your use.') },
+    { q: b('كيف يتم الشحن والدفع؟', 'How do shipping and payment work?'), a: b('نتفق على شروط الشحن والدفع في عرض السعر قبل التأكيد، بما يناسب بلد الوصول.', 'We agree shipping and payment terms in the quotation before confirmation, to suit the destination country.') },
+    { q: b('هل شركتكم مسجلة رسميًا؟', 'Is the company officially registered?'), a: b('نعم. هيرب واندرز مقيدة في سجل المصدرين بمصر، وبياناتها الرسمية معروضة في قسم بيانات الشركة.', 'Yes. Herb Wonders is entered in Egypt’s exporters register and its official data is shown in the company data section.') },
+];
+
+function Count({ to }: { to: number }) {
+    const r = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        const el = r.current;
+        if (!el || !('IntersectionObserver' in window)) return;
+        let done = false;
+        const io = new IntersectionObserver((ents) => {
+            if (done || !ents.some((e) => e.isIntersecting)) return;
+            done = true; io.disconnect(); el.textContent = '0';
+            const t0 = performance.now();
+            const tick = (t: number) => { const p = Math.min(1, (t - t0) / 900); el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); };
+            requestAnimationFrame(tick);
+        }, { threshold: 0.4 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [to]);
+    return <span ref={r}>{to}</span>;
+}
+
+function useReveal(dep: unknown) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const root = ref.current;
+        if (!root) return;
+        const items = Array.from(root.querySelectorAll<HTMLElement>('.hw-rv:not(.hw-in)'));
+        if (typeof IntersectionObserver === 'undefined') { items.forEach((i) => i.classList.add('hw-in')); return; }
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('hw-in'); io.unobserve(e.target); } }), { threshold: 0.1 });
+        items.forEach((i) => io.observe(i));
+        const t = setTimeout(() => items.forEach((i) => i.classList.add('hw-in')), 4000);
+        return () => { io.disconnect(); clearTimeout(t); };
+    }, [dep]);
+    return ref;
+}
+
+export default function Site({ initialLang }: { initialLang: Lang }) {
+    const router = useRouter();
+    const [lang, setLang] = useState<Lang>(initialLang);
+    const ref = useReveal(lang);
+    const [open, setOpen] = useState<number | null>(0);
+    const [cat2, setCat2] = useState(false);
+    const t = (x: B) => x[lang];
+    const ar = lang === 'ar';
+    useEffect(() => {
+        const onClick = (e: MouseEvent) => {
+            const a = (e.target as HTMLElement).closest('a[href*="#"]');
+            if (!a) return;
+            let id = '';
+            try { id = new URL(a.getAttribute('href') || '', location.href).hash; } catch { return; }
+            if (!id || id.length < 2) return;
+            const el = document.querySelector(id);
+            if (el) { if (id === '#catalog') setCat2(true); e.preventDefault(); if (lenisRef.current) lenisRef.current.scrollTo(el as HTMLElement, { offset: -72 }); else el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+        };
+        document.addEventListener('click', onClick);
+        return () => document.removeEventListener('click', onClick);
+    }, []);
+    const { scrollYProgress } = useScroll();
+    const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+    const lenisRef = useRef<Lenis | null>(null);
+    useEffect(() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const l = new Lenis({ lerp: 0.1 });
+        lenisRef.current = l;
+        let raf = 0;
+        const loop = (t: number) => { l.raf(t); raf = requestAnimationFrame(loop); };
+        raf = requestAnimationFrame(loop);
+        return () => { cancelAnimationFrame(raf); l.destroy(); lenisRef.current = null; };
+    }, []);
+    useEffect(() => {
+        if (!window.matchMedia || !matchMedia('(pointer:fine)').matches) return;
+        const btns = Array.from(document.querySelectorAll<HTMLElement>('.hw-btn'));
+        const move = (e: Event) => { const b = e.currentTarget as HTMLElement; const m = e as MouseEvent; const r = b.getBoundingClientRect(); const x = (m.clientX - r.left - r.width / 2) / (r.width / 2); const y = (m.clientY - r.top - r.height / 2) / (r.height / 2); b.style.transform = 'translate(' + (x * 5).toFixed(1) + 'px,' + (y * 4).toFixed(1) + 'px)'; };
+        const leave = (e: Event) => { (e.currentTarget as HTMLElement).style.transform = ''; };
+        btns.forEach((b) => { b.addEventListener('mousemove', move); b.addEventListener('mouseleave', leave); });
+        return () => btns.forEach((b) => { b.removeEventListener('mousemove', move); b.removeEventListener('mouseleave', leave); });
+    }, [lang, cat2]);
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)) return;
+        const els = Array.from(document.querySelectorAll<HTMLElement>('.hw-about-img,.hw-farm-img,.hw-step-img,.hw-catc'));
+        const th = Array.from({ length: 21 }, (_, i) => i / 20);
+        const io = new IntersectionObserver((ents) => ents.forEach((en) => (en.target as HTMLElement).style.setProperty('--pp', (25 + en.intersectionRatio * 50).toFixed(0) + '%')), { threshold: th });
+        els.forEach((p) => io.observe(p));
+        return () => io.disconnect();
+    }, [lang]);
+    return <div lang={lang} dir={ar ? 'rtl' : 'ltr'}>
+        <div className={'hw ' + (ar ? 'hw-ar' : 'hw-en')} ref={ref}>
+            <header className="hw-nav">
+                <img className="hw-logo" src={logoWhite} alt="Herb Wonders" />
+                <nav aria-label="sections">{NAV.map((n) => <a key={n.id} href={'#' + n.id}>{t(n.l)}</a>)}</nav>
+                <div className="hw-nav-r">
+                    <button type="button" className="hw-lang" onClick={() => { const n = ar ? 'en' : 'ar'; setLang(n); router.replace('/' + n, { scroll: false }); }} aria-label="Language">{ar ? 'EN' : 'عربي'}</button>
+                    <a className="hw-btn hw-btn-gold hw-nav-cta" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
+                </div>
+            </header>
+
+            <section className="hw-hero" style={{ backgroundImage: `url(${hero})` }}>
+                <div className="hw-hero-shade" />
+                <div className="hw-hero-in">
+                    <p className="hw-eyebrow hw-rv"><i />{ar ? 'مصدّر مصري للأعشاب والنباتات الطبية والعطرية' : 'Egyptian exporter of medicinal and aromatic plants'}</p>
+                    <h1 className="hw-rv">{ar ? <>أعشاب مصرية،<br /><em>بمعايير أوروبا.</em></> : <>Egyptian herbs,<br /><em>to European standards.</em></>}</h1>
+                    <p className="hw-lead hw-rv">{ar ? 'من مزارعنا إلى مصانع الأغذية والمكملات والعناية والصناعات العشبية حول العالم. منتجاتنا مجففة فقط. نزرع ونجفّف ونفرز ونعبّئ ونشحن، ونكتب لك المواصفات قبل أن تشتري.' : 'From our farms to food, supplement, personal-care and herbal manufacturers worldwide. We supply dried products only. We grow, dry, sort, pack and ship, and put the specification in writing before you buy.'}</p>
+                    <div className="hw-cta hw-rv">
+                        <a className="hw-btn hw-btn-gold" href="#products">{ar ? 'استعرض المنتجات' : 'Explore products'}</a>
+                        <a className="hw-btn hw-btn-ghost" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open company profile'}</a>
+                    </div>
+                </div>
+                <div className="hw-index" aria-hidden="false">
+                    {[[String(ITEMS.length), b('صنفًا في الكتالوج', 'products in the catalog'), '#catalog'], ['5', b('خطوات من الحقل للميناء', 'steps from farm to port'), '#process'], ['EU', b('مستندات جاهزة لكل سوق', 'documents ready for every market'), '#markets'], ['1', b('عينة قبل أي التزام', 'sample before any commitment'), '#contact']].map(([n, l, h], i) => <a key={i} href={h as string}><b>{/^\d+$/.test(n as string) ? <Count to={Number(n)} /> : (n as string)}</b><span>{t(l as B)}</span></a>)}
+                </div>
+                <svg className="hw-hero-line" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 60 10, 110 60, 180 30 S 320 0, 400 24" /></svg>
+            </section>
+
+            <div className="hw-ticker" aria-hidden="true"><div className="hw-ticker-track">{[...TICKER, ...TICKER, ...TICKER].map((x, i) => <span key={i}>{t(x)}<i>✦</i></span>)}</div></div>
+
+            <section id="about" className="hw-sec hw-about">
+                <div className="hw-about-img hw-rv" style={{ backgroundImage: `url(${about})` }} />
+                <div className="hw-about-txt">
+                    <p className="hw-kick hw-rv">{ar ? '01 · من نحن' : '01 · Who we are'}</p>
+                    <h2 className="hw-rv">{ar ? 'مصدّر مصري متخصص في النباتات الطبية والعطرية.' : 'An Egyptian exporter focused on medicinal and aromatic plants.'}</h2>
+                    <p className="hw-rv">{ar ? 'هيرب واندرز شركة مصرية متخصصة في تصدير الأعشاب والنباتات الطبية والعطرية: البابونج والكركديه والنعناع والمردقوش واليانسون والشمر وغيرها.' : 'Herb Wonders is an Egyptian company that exports herbs and medicinal and aromatic plants: chamomile, hibiscus, mint, marjoram, anise, fennel and more.'}</p>
+                    <p className="hw-rv">{ar ? 'نتحكم في المنتج من الحقل حتى الحاوية، فنعرف ما نبيعه ونكتب في المواصفات ما نستطيع الوفاء به. نخدم المستوردين وشركات الأغذية والمكملات والأدوية العشبية ومستحضرات العناية والتوابل، ونبني معهم علاقة طويلة تبدأ بعينة وتنتهي بتوريد منتظم.' : 'We control the product from field to container, so we know what we sell and write into the specification only what we can deliver. We serve importers and food, supplement, herbal-medicine, personal-care and spice companies, and build a long relationship that starts with a sample and ends in regular supply.'}</p>
+                    <div className="hw-about-pts hw-rv"><span>{ar ? 'عينة قبل الصفقة' : 'Sample before the deal'}</span><span>{ar ? 'مواصفات مكتوبة' : 'Written specifications'}</span><span>{ar ? 'مقيدون في سجل المصدرين' : 'Registered exporter'}</span></div>
+                </div>
+            </section>
+
+            <section id="farms" className="hw-sec hw-farms">
+                <p className="hw-kick hw-gold hw-rv">{ar ? '02 · مزارعنا' : '02 · Our farms'}</p>
+                <h2 className="hw-rv">{ar ? 'الجودة تبدأ من الحقل.' : 'Quality starts in the field.'}</h2>
+                <div className="hw-farms-grid">
+                    <div className="hw-farm-img hw-rv" style={{ backgroundImage: `url(${calendula})` }}><span>{ar ? 'مزارعنا في بني سويف' : 'Our farms, Beni Suef'}</span></div>
+                    <div className="hw-farm-pts">{FARM_PTS.map((f, i) => <div key={i} className="hw-rv"><b>0{i + 1}</b><h3>{t(f.t)}</h3><p>{t(f.d)}</p></div>)}</div>
+                </div>
+            </section>
+
+            <section id="products" className="hw-sec hw-prod">
+                <p className="hw-kick hw-rv">{ar ? '03 · منتجاتنا' : '03 · Our products'}</p>
+                <h2 className="hw-rv">{ar ? 'أربع مجموعات، وأكثر من ثلاثين صنفًا.' : 'Four groups, more than thirty products.'}</h2>
+                <div className="hw-cats">{CATS.map((c) => <a key={c.id} href="#catalog" className="hw-catc hw-rv" style={{ backgroundImage: `url(${c.img})`, backgroundPosition: c.pos }}>
+                    <div><h3>{t(c.t)}</h3><p>{t(c.d)}</p><small>{t(c.forms)}</small><em>{ar ? 'شاهد الأصناف ←' : 'See the products →'}</em></div>
+                </a>)}</div>
+            </section>
+
+            <section id="catalog" className="hw-sec hw-cat">
+                <div className="hw-cat-head hw-rv">
+                    <div><p className="hw-kick">{ar ? 'كتالوج المنتجات' : 'Product catalog'}</p><h2>{ar ? 'الكتالوج الكامل.' : 'The full catalog.'}</h2>
+                        <p className="hw-lead hw-dim">{ar ? `${ITEMS.length} صنفًا بالاسم العربي والإنجليزي والعلمي والجزء المستخدم.` : `${ITEMS.length} products with Arabic, English and botanical names and the part used.`}</p></div>
+                    <button type="button" className="hw-btn hw-btn-gold hw-cat-btn" aria-expanded={cat2} onClick={() => setCat2(!cat2)}>{cat2 ? (ar ? 'إغلاق الكتالوج' : 'Close catalog') : (ar ? 'افتح الكتالوج' : 'Open catalog')}<i aria-hidden="true">{cat2 ? '−' : '+'}</i></button>
+                </div>
+                {cat2 && <div className="hw-cat-body">
+                    {CATS.map((c) => <div key={c.id} className="hw-cat-grp">
+                        <div className="hw-cat-gh"><h3>{t(c.t)}</h3><small>{t(c.forms)}</small></div>
+                        <div className="hw-cat-rows">
+                            {ITEMS.filter((i) => i.c === c.id).map((i, ri) => <div key={i.en} className="hw-cat-r" style={{ animationDelay: (ri * 26) + 'ms' }}><span><b>{ar ? i.ar : i.en}</b><small>{ar ? i.en : i.ar}</small></span><span className="hw-lat">{i.la}</span><span>{t(i.part)}</span></div>)}
+                        </div>
+                    </div>)}
+                    <p className="hw-cat-foot">{ar ? 'الأصناف والمواصفات الدقيقة تُؤكَّد في عرض السعر.' : 'Exact specifications are confirmed in the quotation.'}</p>
+                    <a className="hw-btn hw-btn-gold" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
+                </div>}
+            </section>
+
+            <section id="process" className="hw-sec">
+                <p className="hw-kick hw-rv">{ar ? '04 · رحلة الشحنة' : '04 · From farm to port'}</p>
+                <h2 className="hw-rv">{ar ? 'خمس خطوات، ونحن مسؤولون عنها كلها.' : 'Five steps, and we own every one.'}</h2>
+                <div className="hw-steps">
+                    {JOURNEY.map((s, i) => <div key={s.n} className={'hw-step hw-rv' + (i % 2 ? ' is-flip' : '')}>
+                        <div className="hw-step-img" style={{ backgroundImage: `url(${s.img})` }} />
+                        <div className="hw-step-t"><span>{s.n}</span><h3>{t(s.t)}</h3><p>{t(s.d)}</p></div>
+                    </div>)}
+                </div>
+            </section>
+
+            <section id="markets" className="hw-sec hw-eu" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,26,19,.9), rgba(8,26,19,.96)), url(${europe})` }}>
+                <p className="hw-kick hw-gold hw-rv">{ar ? '05 · الأسواق' : '05 · Markets'}</p>
+                <h2 className="hw-rv">{ar ? 'المستورد الأوروبي يسأل عن التفاصيل. نجيب قبل أن يسأل.' : 'European importers ask about detail. We answer before they ask.'}</h2>
+                <p className="hw-lead hw-rv">{ar ? 'أوروبا من أكثر الأسواق تدقيقًا في سلامة الأعشاب. لذلك نبني الشحنة من البداية على ما يطلبه المشتري هناك.' : 'Europe is one of the strictest markets for herb safety, so we build every shipment around what buyers there require.'}</p>
+                <div className="hw-eu-grid">{EU.map((e, i) => <div key={i} className="hw-eu-i hw-rv"><span>0{i + 1}</span><h3>{t(e.t)}</h3><p>{t(e.d)}</p></div>)}</div>
+                <h3 className="hw-sub hw-rv">{ar ? 'وكل أسواق العالم' : 'And every market worldwide'}</h3>
+                <div className="hw-mk">{MARKETS.map((m, i) => <div key={i} className="hw-mk-i hw-rv"><b>{t(m.t)}</b><span>{t(m.d)}</span></div>)}</div>
+            </section>
+
+            <section id="profile" className="hw-sec hw-prof">
+                <div className="hw-prof-in hw-rv" style={{ backgroundImage: `linear-gradient(90deg, rgba(12,36,27,.92), rgba(12,36,27,.75)), url(${bulk})` }}>
+                    <div><p className="hw-kick hw-gold">{ar ? 'الملف التعريفي' : 'Company profile'}</p>
+                    <h2>{ar ? 'تعرّف على هيرب واندرز في ملف واحد.' : 'Get to know Herb Wonders in one document.'}</h2>
+                    <p className="hw-lead">{ar ? 'قصة الشركة ومزارعها ومنتجاتها وخطوات الشحن وبياناتها الرسمية، بتصميم جاهز للقراءة والطباعة.' : 'Our story, farms, products, shipping steps and official data, ready to read and print.'}</p></div>
+                    <a className="hw-btn hw-btn-gold" href={PROFILE_URL} target="_blank" rel="noopener noreferrer">{ar ? 'افتح الملف التعريفي' : 'Open the profile'}</a>
+                </div>
+            </section>
+
+            <section id="company" className="hw-sec">
+                <p className="hw-kick hw-rv">{ar ? '06 · بيانات الشركة' : '06 · Company data'}</p>
+                <h2 className="hw-rv">{ar ? 'شركة مسجلة رسميًا، وبياناتها أمامك.' : 'Officially registered, with the data in front of you.'}</h2>
+                <p className="hw-lead hw-dim hw-rv">{ar ? 'هذه البيانات من بطاقة القيد في سجل المصدرين وبطاقة السجل التجاري.' : 'This data comes from the exporters register card and the commercial registry card.'}</p>
+                <dl className="hw-co hw-rv">{COMPANY.map((c, i) => <div key={i}><dt>{t(c.l)}</dt><dd>{t(c.v)}</dd></div>)}</dl>
+            </section>
+
+            <section id="faq" className="hw-sec hw-sand">
+                <p className="hw-kick hw-rv">{ar ? 'أسئلة المستوردين' : 'Importer questions'}</p>
+                <h2 className="hw-rv">{ar ? 'إجابات قبل أن تسأل.' : 'Answers before you ask.'}</h2>
+                <div className="hw-faq">{FAQ.map((f, i) => <div key={i} className={'hw-faq-i' + (open === i ? ' is-open' : '')}>
+                    <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}><span>{t(f.q)}</span><i aria-hidden="true">{open === i ? '−' : '+'}</i></button>
+                    {open === i && <p>{t(f.a)}</p>}
+                </div>)}</div>
+            </section>
+
+            <section id="contact" className="hw-sec hw-contact">
+                <p className="hw-kick hw-gold">{ar ? 'تواصل معنا' : 'Contact'}</p>
+                <h2>{ar ? 'أخبرنا بما تحتاجه، ونرد بعرض سعر.' : 'Tell us what you need and we will reply with a quote.'}</h2>
+                <p className="hw-lead">{ar ? 'اكتب لنا اسم المنتج والكمية التقريبية وبلد الوصول، وسنرجع إليك بالمواصفات والسعر وموعد الشحن.' : 'Send the product, approximate quantity and destination country, and we will come back with specification, price and shipping date.'}</p>
+                <ol className="hw-ct-steps">{(ar ? ['ترسل طلبك', 'نرسل المواصفات وعرض السعر', 'عينة للموافقة', 'إنتاج وشحن'] : ['You send your request', 'We send specification and quote', 'Sample for approval', 'Production and shipping']).map((x, i) => <li key={i}><b>{i + 1}</b>{x}</li>)}</ol>
+                <div className="hw-cta">
+                    <span className="hw-btn hw-btn-gold is-inert" aria-disabled="true">{ar ? 'واتساب · قريبًا' : 'WhatsApp · soon'}</span>
+                    <span className="hw-btn hw-btn-ghost is-inert" aria-disabled="true">{ar ? 'البريد الإلكتروني · قريبًا' : 'Email · soon'}</span>
+                </div>
+                <p className="hw-addr">{ar ? 'بيانات التواصل تُضاف هنا قريبًا.' : 'Contact details will be added here soon.'}</p>
+            </section>
+
+            <footer className="hw-foot"><img className="hw-logo" src={logoWhite} alt="Herb Wonders" /><p>{ar ? 'هيرب واندرز · تصدير الأعشاب والنباتات الطبية والعطرية · مصر' : 'Herb Wonders · Export of herbs and medicinal and aromatic plants · Egypt'}</p><small>{ar ? 'الصور من Pexels وهي صور توضيحية للمنتجات والمراحل، وليست صور منشآت الشركة.' : 'Photos are illustrative stock from Pexels, not images of the company’s facilities.'}</small></footer>
+        </div>
+    </div>;
+}
